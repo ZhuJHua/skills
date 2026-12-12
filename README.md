@@ -6,9 +6,19 @@ A collection of reusable Agent Skills, installed and updated with the skills.sh 
 
 | Skill | Description |
 | --- | --- |
-| [claude-codex-collab](skills/claude-codex-collab/SKILL.md) | Claude leads planning, and Codex reviews the plan before implementation, implements scoped tasks, and reviews the code via the zhujhua-codex plugin |
-| [gemini-codex-collab](skills/gemini-codex-collab/SKILL.md) | Gemini leads planning in Antigravity, and Codex reviews the plan before implementation, implements scoped tasks, and reviews the code via the codex-plugin-agy plugin |
+| [claude-codex-collab](skills/claude-codex-collab/SKILL.md) | Claude Code plans, Codex implements, and both independently review the same changes |
+| [gemini-codex-collab](skills/gemini-codex-collab/SKILL.md) | Gemini in Antigravity plans, Codex implements, and both independently review the same changes |
 | [flutter-riverpod-architecture](skills/flutter-riverpod-architecture/SKILL.md) | Riverpod 3 layered architecture, code generation, async state, and testing |
+
+## Collaboration workflow
+
+Use [codex-plugin-cc](https://github.com/ZhuJHua/codex-plugin-cc) with Claude Code or [codex-plugin-agy](https://github.com/ZhuJHua/codex-plugin-agy) with Antigravity. The plugins handle execution and permissions. Both collaboration skills prefer `gpt-6.3-astra` for Codex and adjust reasoning effort by task. Explicit user choices take precedence.
+
+For full collaboration, Claude or Gemini plans and delegates to Codex. Small edits get a direct check, typical changes get acceptance and regression checks, and complex changes get deeper failure analysis. Ask for just a plan, implementation or review to limit the workflow.
+
+With parallel cross-review agreed, the host launches a read-only Codex review in the background and independently checks the same stable changes against the original request. Each reviewer can challenge the plan. The host collects every result before sending verified, authorized fixes to the implementation thread. Missing evidence or a failed review leaves an explicit gap. Select `--wait` for sequential review.
+
+Use plugin 1.1.6 or later for the explicit `inconclusive` verdict and `persistent` effort on supported models.
 
 ## Installation
 
