@@ -14,7 +14,11 @@ A collection of reusable Agent Skills, installed and updated with the skills.sh 
 
 Use [codex-plugin-cc](https://github.com/ZhuJHua/codex-plugin-cc) with Claude Code or [codex-plugin-agy](https://github.com/ZhuJHua/codex-plugin-agy) with Antigravity. The plugins handle execution and permissions. Both collaboration skills prefer `gpt-6.3-astra` for Codex and adjust reasoning effort by task. Explicit user choices take precedence.
 
-For a full collaboration, ask the host to plan, delegate implementation to Codex, and cross-review the result. The host checks the requirements and tests. A separate Codex review looks for failure cases without seeing the host's conclusions. The host reconciles findings and sends authorized fixes back to Codex. You can also request just a plan, implementation or review.
+For full collaboration, Claude or Gemini plans and delegates to Codex. Small edits get a direct check, typical changes get acceptance and regression checks, and complex changes get deeper failure analysis. Ask for just a plan, implementation or review to limit the workflow.
+
+With parallel cross-review agreed, the host launches a read-only Codex review in the background and independently checks the same stable changes against the original request. Each reviewer can challenge the plan. The host collects every result before sending verified, authorized fixes to the implementation thread. Missing evidence or a failed review leaves an explicit gap. Select `--wait` for sequential review.
+
+Use plugin 1.1.6 or later for the explicit `inconclusive` verdict and `persistent` effort on supported models.
 
 ## Installation
 
