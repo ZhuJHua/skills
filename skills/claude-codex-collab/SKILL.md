@@ -1,55 +1,50 @@
 ---
 name: claude-codex-collab
-description: Coordinate Claude-led planning with Codex plan review, implementation, and code review in the zhujhua-codex plugin. Use when the user requests Claude and Codex collaboration or Claude delegates a phase of that workflow. Select the model and reasoning effort for each phase.
+description: Coordinate Claude and Codex when the user requests their joint workflow or a phase of it. Claude plans, Codex implements, and both review independently. Honor requests for a single phase or a single reviewer.
 ---
 
-# Claude + Codex Collaboration
+# Claude + Codex collaboration
 
-Use with `codex@zhujhua-codex`. Follow its command instructions and built-in skills (`codex-cli-runtime`, `codex-prompting`, and `codex-result-handling`) for invocation, handoff formatting, and results.
+The `codex@zhujhua-codex` plugin owns invocation, permissions, waiting and result delivery. The examples below specify desired controls. Let the plugin encode them for its entry point. Keep raw plugin output intact where required. Give Claude's conclusions separately.
 
-Claude owns design, plan approval, acceptance criteria, and triage. Codex reviews the proposed plan, implements scoped tasks, and reviews the resulting code changes.
+Run only the requested phases. A request for a plan ends with the plan. A review-only request ends with findings. A direct Codex-only command stays with Codex. For full collaboration, propose independent Claude and Codex adversarial reviews in the plan, including the Codex model and effort. Run each review only as requested or covered by the accepted workflow. A standalone plugin command keeps its own defaults.
 
-## Choose the model and effort for each step
+## Codex preferences
 
-### Plan review with read-only `/codex:rescue`
+Prefer `--model gpt-6.3-astra` for every Codex phase. Choose effort by difficulty and risk, even for small diffs. Pass the selections from the requested workflow or accepted plan. Explicit user choices, including local defaults, take priority. If unavailable, report the limitation and get agreement before changing the selection.
 
-| What the plan needs checked | Model and effort |
+| Work | Effort |
 | --- | --- |
-| Clear scope, complete acceptance criteria, and straightforward edge cases | `gpt-6.2-sol` / `medium` |
-| A key assumption that requires checking call paths or contracts across modules or systems | `gpt-6.2-astra` / `high` |
-| Interacting constraints or failure scenarios, such as mixed versions, retries, and rollback during a migration | Consider `gpt-6.2-astra` / `xhigh` |
+| Quick read-only check or mechanical edit with a clear test | `low` |
+| Routine implementation, bounded fix or small cross-review | `medium` |
+| Uncertain diagnosis, cross-module change or substantive cross-review | `high` |
+| Interacting failure modes requiring extended analysis, such as concurrent retries during rollback | `xhigh` |
 
-### Implementation with `/codex:rescue`
+Reserve `persistent` for explicitly selected long-running work with a clear stopping condition and compatible plugin (1.1.6+) and model. Keep the default wait behavior unless the user requests background execution.
 
-| Task | Model and effort |
-| --- | --- |
-| Routine feature or local fix with a clear plan and acceptance criteria | `gpt-6.2-sol` / `medium` |
-| Multi-module implementation with a settled design and known dependencies | `gpt-6.2-astra` / `medium` |
-| Difficult diagnosis or implementation that requires tracing behavior across systems or reconciling several constraints | `gpt-6.2-astra` / `high` |
+## Plan in Claude
 
-### Code review with `gpt-6.2-sol`
+Inspect relevant code and existing changes. Define the intended behavior, scope, constraints, acceptance checks and main failure risk. Reuse an agreed plan. Keep simple tasks brief.
 
-| Change | Review mode and effort |
-| --- | --- |
-| Low-risk diff or small follow-up with straightforward behavior to verify | Standard `/codex:review` |
-| A consequential risk or design assumption that needs focused scrutiny, such as one backward-compatibility constraint | `/codex:adversarial-review` / `high` |
-| Interacting failure modes or assumptions that require evaluating several scenarios, such as retries, concurrent writes, and partial failure during a migration | `/codex:adversarial-review` / `xhigh` |
+Skip routine Codex plan review. When requested or when a specific unresolved assumption could change the design, use a fresh read-only `/codex:rescue --fresh` with the selected model and effort to check that assumption against evidence. Claude resolves the design. Planning and diagnosis grant no write access.
 
-A small patch that touches a consequential invariant can use Sol `medium` for implementation and Sol `high` for focused review. Use these selections unless the user specifies a model or effort.
+## Delegate implementation to Codex
 
-These defaults draw on OpenAI's [Codex model use cases](https://learn.chatgpt.com/docs/whats-new/gpt-62-astra-sol), [GPT-6.2 model guide](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.2-astra), and [reasoning effort guidance](https://learn.chatgpt.com/guides/prompting-gpt-6-2-astra).
+For authorized changes, use `/codex:rescue --fresh --write --model gpt-6.3-astra --effort medium` for a typical new task. Adjust the controls above for the actual task. Pass the original request and agreed plan, including acceptance checks. Ask Codex to implement, run relevant checks and report blockers. Keep one writer per worktree. Forward `--network` or `--full-access` only when explicitly selected for this invocation.
 
-## Claude's review threshold
+Save the implementation thread ID. For any plugin job, exit 124 means it is still running. Use `/codex:await <job-id>` for its terminal result. Check partial changes on failure before retrying. Wait for writes to finish before review.
 
-In plan and code review, skip fixes for paths that are unreachable under supported usage or whose prerequisites make them exceptionally unlikely in practice. A plausible issue with unresolved reachability warrants a targeted check before Claude decides whether to act.
+## Cross-review the same changes
 
-## Workflow
+1. **Set the target.** Identify the task's diff against the starting state. Use `--scope working-tree` for uncommitted work or `--base <ref>` for branch changes. If both matter, use separate calls and check their combined behavior in Claude. Exclude unrelated edits from conclusions. If the diff changes during review, recheck the affected parts.
+2. **Claude reviews first.** Independently inspect the diff against the request and acceptance criteria. Check user-visible behavior, scope, integration and missing tests. Verify the riskiest claim with a targeted check when feasible. Record findings before reading Codex's verdict.
+3. **Codex reviews independently.** Use a separate read-only `/codex:adversarial-review --model gpt-6.3-astra --effort high --scope working-tree` for a typical substantive local change. Adjust scope and effort as above. Give expected behavior and risk, withholding Claude's verdict. Ask for concrete triggers, affected paths and consequences. Never resume the implementation thread for review.
+4. **Claude reconciles.** Merge duplicates and investigate disagreement using code, tests or a minimal reproduction. Keep a verified finding even if only one reviewer reports it. Separate unresolved concerns from verified defects and discard unreachable scenarios. If either review is missing or limited, state what remains unchecked.
 
-For feedback on a supplied plan, use step 2 and return actionable findings and open verification items. If the user asks for a plan, return the finalized plan after step 2. Continue to step 3 only when the user requests implementation. Trivial edits can stay with Claude.
+For native review or a general Codex review without authorization for adversarial review, use `/codex:review --model gpt-6.3-astra` with the appropriate scope. Native review accepts neither focus text nor `--effort`. A configured `review_model` can override the session model. If that conflicts with a strict model or effort requirement, resolve the conflict before dispatch.
 
-1. **Draft the plan in Claude.** Set scope, key assumptions, and acceptance criteria. Include code review in the proposed workflow when it fits the user's requested scope.
-2. **Challenge the draft plan.** Start a fresh, read-only `/codex:rescue` task. Ask Codex which assumptions fail under plausible conditions, what evidence supports each concern, and what to verify before implementation. Claude resolves blockers and finalizes the plan before delivering it or delegating implementation.
-3. **Delegate the finalized plan.** Use `/codex:rescue` for implementation. Split large changes into independently verifiable tasks and parallelize only across disjoint file sets.
-4. **Verify in Claude.** Inspect the diff and run relevant checks against the finalized acceptance criteria.
-5. **Review the code under the plugin's invocation rules.** Select the review mode by risk. Pick an explicit review scope for each relevant diff. Run both scopes when the task spans committed and uncommitted work. For focused review, carry forward the riskiest assumption from the plan.
-6. **Triage and close in Claude.** Apply the review threshold and route authorized delegated fixes to their implementation threads. Re-review based on remaining risk. After two rounds, report open findings and revisit the plan before continuing. Summarize material plan changes, what was verified, and any actionable issues that remain open.
+## Fix and close
+
+Route authorized fixes to the original implementation thread with `/codex:rescue --thread <id> --write`, the selected model and effort, and only the verified findings and changed constraints. If no implementation thread exists, start a fresh authorized fix task. Repeat affected checks and the agreed reviews on the changed behavior. If two fix rounds leave material issues, revisit the plan and report remaining blockers before further retries. Report the outcome, checks actually run, each requested review and remaining risks.
+
+See OpenAI's [model guide](https://learn.chatgpt.com/docs/models?surface=cli), [Codex best practices](https://learn.chatgpt.com/guides/best-practices) and [review configuration](https://learn.chatgpt.com/docs/config-file/config-reference#review_model).

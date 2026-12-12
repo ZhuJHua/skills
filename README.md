@@ -6,9 +6,15 @@ A collection of reusable Agent Skills, installed and updated with the skills.sh 
 
 | Skill | Description |
 | --- | --- |
-| [claude-codex-collab](skills/claude-codex-collab/SKILL.md) | Claude leads planning, and Codex reviews the plan before implementation, implements scoped tasks, and reviews the code via the zhujhua-codex plugin |
-| [gemini-codex-collab](skills/gemini-codex-collab/SKILL.md) | Gemini leads planning in Antigravity, and Codex reviews the plan before implementation, implements scoped tasks, and reviews the code via the codex-plugin-agy plugin |
+| [claude-codex-collab](skills/claude-codex-collab/SKILL.md) | Claude Code plans, Codex implements, and both independently review the same changes |
+| [gemini-codex-collab](skills/gemini-codex-collab/SKILL.md) | Gemini in Antigravity plans, Codex implements, and both independently review the same changes |
 | [flutter-riverpod-architecture](skills/flutter-riverpod-architecture/SKILL.md) | Riverpod 3 layered architecture, code generation, async state, and testing |
+
+## Collaboration workflow
+
+Use [codex-plugin-cc](https://github.com/ZhuJHua/codex-plugin-cc) with Claude Code or [codex-plugin-agy](https://github.com/ZhuJHua/codex-plugin-agy) with Antigravity. The plugins handle execution and permissions. Both collaboration skills prefer `gpt-6.3-astra` for Codex and adjust reasoning effort by task. Explicit user choices take precedence.
+
+For a full collaboration, ask the host to plan, delegate implementation to Codex, and cross-review the result. The host checks the requirements and tests. A separate Codex review looks for failure cases without seeing the host's conclusions. The host reconciles findings and sends authorized fixes back to Codex. You can also request just a plan, implementation or review.
 
 ## Installation
 
