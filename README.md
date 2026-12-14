@@ -8,11 +8,12 @@ A collection of reusable Agent Skills, installed and updated with the skills.sh 
 | --- | --- |
 | [claude-codex-collab](skills/claude-codex-collab/SKILL.md) | Claude Code plans, Codex implements, and both independently review the same changes |
 | [gemini-codex-collab](skills/gemini-codex-collab/SKILL.md) | Gemini in Antigravity plans, Codex implements, and both independently review the same changes |
+| [claude-gemini-collab](skills/claude-gemini-collab/SKILL.md) | Claude Code plans, Gemini (via the agy plugin) implements, and both independently review, with Carbon or Neon and a thinking level chosen per phase |
 | [flutter-riverpod-architecture](skills/flutter-riverpod-architecture/SKILL.md) | Riverpod 3 layered architecture, code generation, async state, and testing |
 
 ## Collaboration workflow
 
-Use [codex-plugin-cc](https://github.com/ZhuJHua/codex-plugin-cc) with Claude Code or [codex-plugin-agy](https://github.com/ZhuJHua/codex-plugin-agy) with Antigravity. The plugins handle execution and permissions. Both collaboration skills prefer `gpt-6.3-astra` for Codex and adjust reasoning effort by task. Explicit user choices take precedence.
+Use [codex-plugin-cc](https://github.com/ZhuJHua/codex-plugin-cc) with Claude Code or [codex-plugin-agy](https://github.com/ZhuJHua/codex-plugin-agy) with Antigravity. `claude-gemini-collab` uses [agy-plugin-cc](https://github.com/ZhuJHua/agy-plugin-cc) to reach Gemini from Claude Code, and picks Gemini 4 Neon or Carbon and a thinking level for each phase. The plugins handle execution and permissions. The two Codex collaboration skills prefer `gpt-6.3-astra` for Codex and adjust reasoning effort by task. Explicit user choices take precedence.
 
 For full collaboration, Claude or Gemini plans and delegates to Codex. Small edits get a direct check, typical changes get acceptance and regression checks, and complex changes get deeper failure analysis. Ask for just a plan, implementation or review to limit the workflow.
 
